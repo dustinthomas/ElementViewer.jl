@@ -23,6 +23,24 @@ The desktop app uses OpenGL by default. For software rendering, pass `--backend=
 julia --project=. -m ElementViewer --backend=cpu
 ```
 
+## Build a standalone macOS bundle
+
+After instantiating the desktop project, make sure Xcode Command Line Tools
+are installed. To install JuliaC and build from the repository root, run
+
+```sh
+julia -e 'using Pkg; Pkg.Apps.add("JuliaC")'
+export PATH="$HOME/.julia/bin:$PATH"
+julia --project=. scripts/build_macos.jl
+./build/macos/bin/element_viewer
+```
+
+The script compiles a temporary project with system library lookup, stages
+SDL2, FreeType and their dependencies in the bundle, and runs five headless
+frames before publishing the directory. Move the entire `build/macos` directory
+to relocate the app or to make room for a rebuild. Desktop launches keep using
+Julia artifacts by default. Distribution signing and notarization are separate.
+
 ## Controls
 
 | Input | Action |
