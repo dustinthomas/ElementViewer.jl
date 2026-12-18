@@ -1,3 +1,7 @@
+name = "ElementViewer"
+uuid = "18c31e25-dbe6-4009-8a1e-ad076c71d663"
+version = "0.1.0"
+
 [deps]
 Strata = "7a3e8b12-4c91-4d5a-9b21-1f8e4a6d3c01"
 
@@ -7,3 +11,9 @@ Strata = {url = "https://github.com/dustinthomas/Strata.jl.git", rev = "v1.2.0"}
 [compat]
 Strata = "=1.2.0"
 julia = "1.12"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

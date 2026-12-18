@@ -1,11 +1,9 @@
 # Adapted from the Element Viewer tests in Strata.jl test/test_gallery.jl.
 using Test
 using Strata
+using ElementViewer
 
-module _TestElementViewer
-    using Strata
-    include(joinpath(@__DIR__, "..", "src", "element_viewer_app.jl"))
-end
+const _TestElementViewer = ElementViewer
 
 @testset "ElementViewer physics, interaction & 0 B/frame" begin
     @test length(_TestElementViewer.ELEMENT_TABLE) == 118

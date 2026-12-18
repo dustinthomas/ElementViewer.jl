@@ -1,0 +1,32 @@
+name: macOS bundle
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2
+        with:
+          version: '1.13'
+      - name: Install JuliaC and desktop dependencies
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.Apps.add("JuliaC")'
+          echo "$HOME/.julia/bin" >> "$GITHUB_PATH"
+      - name: Build and relocate the bundle
+        run: |
+          julia --project=. scripts/build_macos.jl
+          mv build/macos "$RUNNER_TEMP/Element Viewer"
+          cd "$RUNNER_TEMP"
+          "./Element Viewer/bin/element_viewer" --headless --backend=cpu --frames=5
+      - name: Check desktop launch after compilation
+        run: |
+          test ! -e LocalPreferences.toml
+          julia --project=. -m ElementViewer --headless --backend=cpu --frames=5
