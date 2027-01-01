@@ -2,6 +2,6 @@ Strata.jl
 Copyright 2026 Dustin Hess
 
 ElementViewer.jl incorporates the periodic table example, web target,
-gallery image and viewer tests from Strata.jl v1.2.0.
+gallery image and viewer tests from Strata.jl.
 The standalone project adapts the entry points, build paths, package
-environments, tests and documentation.
+environments, tests and documentation, and depends on Strata 1.8.0.
