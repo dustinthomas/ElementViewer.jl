@@ -35,11 +35,14 @@ julia --project=. scripts/build_macos.jl
 ./build/macos/bin/element_viewer
 ```
 
-The script compiles a temporary project with system library lookup, stages
-SDL2, FreeType and their dependencies in the bundle, and runs five headless
-frames before publishing the directory. Move the entire `build/macos` directory
-to relocate the app or to make room for a rebuild. Desktop launches keep using
-Julia artifacts by default. Distribution signing and notarization are separate.
+`Project.toml` sets `[preferences.Strata] lib_source = "bundled"`. On macOS,
+that preference lets `juliac --bundle build --experimental --trim=safe` load
+FreeType and Bzip2 from the artifacts JuliaC already copies into the bundle.
+On Linux and Windows the same preference falls back to the usual JLL path, so
+`julia -m ElementViewer` keeps working. The build script compiles the project,
+runs five headless frames, and publishes `build/macos`. Move the entire
+directory to relocate the app or to make room for a rebuild. Distribution
+signing and notarization are separate.
 
 ## Controls
 
@@ -64,6 +67,6 @@ The tests cover the element data, phase transitions, input handling and steady-s
 
 ## Source and license
 
-This standalone copy comes from [Strata.jl v1.2.0](https://github.com/dustinthomas/Strata.jl/tree/v1.2.0). The desktop app is the `ElementViewer` package ([src/ElementViewer.jl](src/ElementViewer.jl)), whose `@main` entry point `julia -m` runs. Both targets share [the viewer source](src/element_viewer_app.jl) and fetch the pinned Strata release through Julia's package manager. The original demo remains in Strata.
+This standalone copy comes from [Strata.jl](https://github.com/dustinthomas/Strata.jl). The desktop app is the `ElementViewer` package ([src/ElementViewer.jl](src/ElementViewer.jl)), whose `@main` entry point `julia -m` runs. Both targets share [the viewer source](src/element_viewer_app.jl) and fetch Strata 1.8.0 through Julia's package manager. The original demo remains in Strata.
 
 Licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.

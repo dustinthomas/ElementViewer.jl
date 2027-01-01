@@ -7,11 +7,11 @@
 # used SDF rows, and the dynamic-cache trailer. atlas_from_linear reads that
 # blob from linear memory and does not call FreeType.
 #
-# Strata does not yet export bake_atlas/load_atlas. Those two functions are
-# the swap point when it does. Nothing here resizes or empties a Strata or
-# FUIDesktop pixel const. The wasm overlay on Strata._page_dynamic_glyph! is
-# inert on native. In wasm it copies the prebaked U+25A1 metric, so a
-# codepoint outside the set draws as "□" and FreeType is not reachable.
+# The wasm overlay on Strata._page_dynamic_glyph! is inert on native. In wasm
+# it copies the prebaked U+25A1 metric, so a codepoint outside the set draws
+# as "□" and FreeType is not reachable. Strata 1.8 also pages small glyphs
+# through _page_r8_glyph!; the matching overlay returns a miss so drawing
+# falls back to the prebaked SDF atlas.
 #
 # Pixel bytes are read with WasmTarget.linear_mem_load_u8. That primitive is
 # the wasm atlas accessor: native code stages the same bytes in linear memory,
@@ -186,6 +186,12 @@ end
 
 WasmTarget.@wasm_overlay function Strata._page_dynamic_glyph!(atlas::Strata.SDFFontAtlas, cp::UInt32, slot::UInt8)::Int32
     return page_box!(atlas, cp, slot)
+end
+
+# Strata 1.8 pages small UI glyphs through an R8 FreeType cache. Wasm has no
+# FreeType, so a miss falls back to the prebaked SDF atlas.
+WasmTarget.@wasm_overlay function Strata._page_r8_glyph!(atlas::Strata.SDFFontAtlas, code::UInt8, slot::UInt8, px::Int32)::Int32
+    return Int32(0)
 end
 
 function _default_src_dir()::String
